@@ -2,7 +2,7 @@
 /**
  * EKOCENTRAL — Contact Form Email Handler
  * 
- * Place this file in the root of your home.pl hosting alongside the
+ * Place this file in the root of your SEOHost hosting alongside the
  * static Next.js export. It receives form data via POST (JSON) and
  * sends an email using PHP's mail() function.
  *

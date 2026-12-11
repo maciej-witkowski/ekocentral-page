@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "DEPLOY_TARGET=pages next build && node scripts/check-export.mjs pages",
+    "build:seohost": "DEPLOY_TARGET=seohost next build && node scripts/check-export.mjs seohost",
     "start": "next start",
     "lint": "eslint"
   },

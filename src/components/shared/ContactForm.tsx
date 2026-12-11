@@ -64,6 +64,14 @@ export function ContactForm() {
     }
   };
 
+  if (process.env.NEXT_PUBLIC_PAGES_PREVIEW === "true") {
+    return (
+      <a href="https://ekocentral.pl/kontakt/" className="font-semibold underline">
+        Otwórz formularz kontaktowy na ekocentral.pl
+      </a>
+    );
+  }
+
   return (
     <div className="bg-navy-900 rounded-2xl p-8 md:p-10">
       <h2 className="text-2xl font-bold text-white mb-2">Napisz do nas</h2>

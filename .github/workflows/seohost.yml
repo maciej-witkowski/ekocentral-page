@@ -1,0 +1,79 @@
+name: SEOHOST
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Production operation
+        type: choice
+        options: [compare, publish]
+        default: compare
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:seohost
+      - run: php -l out/send-email.php
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seohost
+          path: out/
+          retention-days: 7
+
+  transfer:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: seohost
+    concurrency: seohost-production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: seohost
+          path: out
+      - name: Compare or publish static files
+        env:
+          MODE: ${{ inputs.action }}
+          HOST: ${{ vars.SSH_HOST }}
+          PORT: ${{ vars.SSH_PORT }}
+          LOGIN: ${{ vars.SSH_USER }}
+          ROOT: ${{ vars.DOCUMENT_ROOT }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$PORT" =~ ^[0-9]+$ && "$LOGIN" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]
+          [[ "$ROOT" =~ ^/home/$LOGIN/domains/ekocentral\.pl/public_html$ ]]
+          [[ -n "$KEY" && -n "$KNOWN_HOSTS" ]]
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/identity"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/hosts"
+          unset KEY KNOWN_HOSTS
+          export RSYNC_RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts -i $RUNNER_TEMP/identity -p $PORT"
+          flags=(--dry-run)
+          if [[ "$MODE" == publish ]]; then
+            flags=(--backup --backup-dir="/home/$LOGIN/eko-backups/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          fi
+          rsync -rci --delay-updates --exclude='*.php' --exclude='.*' "${flags[@]}" out/ "$LOGIN@$HOST:$ROOT/"
+      - name: Check published company details
+        if: inputs.action == 'publish'
+        run: |
+          for page in kontakt privacy-policy; do
+            curl -fsSL --retry 2 "https://ekocentral.pl/$page/" -o "$page.html"
+            grep -q '0001246214' "$page.html"
+            grep -q '967-149-96-00' "$page.html"
+          done

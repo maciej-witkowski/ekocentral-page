@@ -25,9 +25,10 @@ export default function PrivacyPolicyPage() {
               <h2>1. Administrator Danych Osobowych</h2>
               <p>Administratorem Twoich danych osobowych jest:</p>
               <p>
-                <strong>Ekocentral Piotr Fiedorek Grupa SBS</strong><br />
+                <strong>EKOCENTRAL GRUPA SBS SP. Z O.O.</strong><br />
                 ul. Grunwaldzka 227, 85-451 Bydgoszcz<br />
-                NIP: 9671221980, REGON: 523384085
+                NIP: 967-149-96-00, KRS: 0001246214<br />
+                Wysokość kapitału zakładowego: 500 000,00 zł
               </p>
               <p>Możesz się z nami skontaktować:</p>
               <ul>
@@ -79,7 +80,7 @@ export default function PrivacyPolicyPage() {
               <ul>
                 <li>Dostępu do swoich danych oraz otrzymania ich kopii.</li>
                 <li>Sprostowania (poprawienia) danych.</li>
-                <li>Usunięcia danych („prawo do bycia zapomnianym").</li>
+                <li>Usunięcia danych („prawo do bycia zapomnianym”).</li>
                 <li>Ograniczenia przetwarzania danych.</li>
                 <li>Wniesienia sprzeciwu wobec przetwarzania.</li>
                 <li>Przenoszenia danych.</li>
@@ -109,7 +110,7 @@ export default function PrivacyPolicyPage() {
 
               <hr />
               <p className="text-sm text-text-muted">
-                <strong>Data aktualizacji:</strong> 11 maja 2026
+                <strong>Data aktualizacji:</strong> 1 lipca 2026
               </p>
             </div>
           </AnimatedSection>

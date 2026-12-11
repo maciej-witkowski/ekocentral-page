@@ -32,14 +32,8 @@ The UI is modularized in `src/components`, categorized into:
 - `shared`: Generic, reusable UI components.
 - Page-specific directories (`home`, `about`, `services`, `contact`, etc.) containing components relevant only to those sections.
 
-### 3.3 GitHub Pages Deployment Configuration
-To ensure proper functionality when deployed to GitHub Pages under the `/ekocentral-page` sub-path, specific configurations are in place:
-1. **Next.js Config (`next.config.ts`)**:
-   - `output: 'export'` - Enables Static HTML export.
-   - `basePath: '/ekocentral-page'` - Configures Next.js to serve the application from this sub-path.
-   - `assetPrefix: '/ekocentral-page/'` - Ensures CSS and JS assets are loaded correctly.
-2. **Custom Image Loader (`imageLoader.ts`)**:
-   - Because standard Next.js Image Component optimization isn't supported with static exports, a custom image loader prepends the `/ekocentral-page` basePath to local images to avoid broken links in production.
+### 3.3 Deployment
+See [deployment instructions](README.md#deployment). The SEOHOST build uses the domain root. Only the Pages preview uses the custom image loader and repository prefix.
 
 ### 3.4 Styling and Animations
 - **Tailwind CSS (v4)** is used for all utility-based styling, ensuring a fully responsive design.
@@ -59,5 +53,3 @@ To run the project locally:
 npm install
 npm run dev
 ```
-
-*Note: Since the `basePath` is configured, the local development server will be available at `http://localhost:3000/ekocentral-page`.*

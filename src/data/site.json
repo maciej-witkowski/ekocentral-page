@@ -1,8 +1,10 @@
 {
   "company": {
     "name": "EKOCENTRAL",
-    "fullName": "Ekocentral Piotr Fiedorek Grupa SBS",
-    "nip": "9671221980",
+    "fullName": "EKOCENTRAL GRUPA SBS SP. Z O.O.",
+    "nip": "967-149-96-00",
+    "krs": "0001246214",
+    "kapitalZakladowy": "500 000,00 zł",
     "tagline": "Hurtownia instalacyjna",
     "subtitle": "Technika grzewcza i sanitarna"
   },

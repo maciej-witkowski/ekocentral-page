@@ -114,10 +114,12 @@ export default function KontaktPage() {
                   </div>
                 </div>
 
-                {/* Company name + NIP */}
+                {/* Company name + NIP + KRS */}
                 <div className="p-6 rounded-xl bg-surface">
                   <p className="text-sm font-medium text-foreground mb-1">{siteData.company.fullName}</p>
                   <p className="text-sm text-text-muted">NIP: {siteData.company.nip}</p>
+                  <p className="text-sm text-text-muted">KRS: {siteData.company.krs}</p>
+                  <p className="text-sm text-text-muted">Kapitał zakładowy: {siteData.company.kapitalZakladowy}</p>
                 </div>
               </div>
             </AnimatedSection>

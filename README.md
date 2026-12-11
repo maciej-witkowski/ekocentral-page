@@ -42,9 +42,19 @@ To run the application locally:
    ```
 
 3. **View the site:**
-   Since the project is configured to deploy to a GitHub Pages subpath, the application runs on a configured base path.
-   Open your browser and navigate to: [http://localhost:3000/ekocentral-page](http://localhost:3000/ekocentral-page)
+   Open http://localhost:3000/.
 
 ## Deployment
 
-This application is built as a static export and served via GitHub Pages under the `/ekocentral-page/` repository subpath. The configuration logic required to manage assets and images in this environment is outlined in `next.config.ts` and `imageLoader.ts`. Any changes made to assets should respect these configurations.
+Run `npm ci` with Node 22. Both builds replace `out/`. Copy any existing export elsewhere first.
+
+- `npm run build:pages` exports the preview under `/ekocentral-page/`. GitHub Pages publishes this build on pushes to main. The preview links to the live contact form.
+- `npm run build:seohost` exports the root site with trailing slashes. The SEOHOST workflow builds and checks this artifact on main. Only manual runs from main can connect to production.
+
+### SEOHOST setup
+
+Verify the SSH host key through the hosting provider. Check that the account supports SSH and rsync, confirm the domain directory in DirectAdmin, and compare the live send-email.php privately with public/send-email.php before the first release.
+
+Configure the GitHub environment `seohost` with main as its only deployment branch. Set variables `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `DOCUMENT_ROOT` (expected `/home/LOGIN/domains/ekocentral.pl/public_html`). Set secrets `SSH_KNOWN_HOSTS` (verified host entry including port) and `SSH_PRIVATE_KEY` (dedicated deployment identity). Keep the local SSH identity separate.
+
+Run SEOHOST manually with `compare` and review the checksum differences. After verifying a full hosting backup, run `publish` on the same commit. The transfer skips hidden files and PHP and does not delete stale files. Review removed routes separately. Changed files are backed up under ~/eko-backups/RUN_ID-ATTEMPT. To roll back, restore those files to the domain root and review new files against the transfer log. Verify the contact and privacy pages after recovery.

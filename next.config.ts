@@ -1,13 +1,15 @@
 import type { NextConfig } from "next";
 
-const nextConfig = {
+const pages = process.env.DEPLOY_TARGET === 'pages';
+
+const nextConfig: NextConfig = {
   output: 'export',
-  basePath: '/ekocentral-page',
-  assetPrefix: '/ekocentral-page/',
-  images: {
-    loader: 'custom',
-    loaderFile: './imageLoader.ts',
-  },
+  trailingSlash: true,
+  basePath: pages ? '/ekocentral-page' : '',
+  images: pages
+    ? { loader: 'custom', loaderFile: './imageLoader.ts' }
+    : { unoptimized: true },
+  env: { NEXT_PUBLIC_PAGES_PREVIEW: String(pages) },
 };
 
 export default nextConfig;
