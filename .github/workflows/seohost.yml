@@ -1,4 +1,5 @@
 name: SEOHOST
+run-name: ${{ github.event_name == 'push' && 'Publish after approval' || inputs.action }} · ${{ github.sha }}
 on:
   push:
     branches: [main]
@@ -13,13 +14,24 @@ on:
 permissions:
   contents: read
 jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/nextjs.yml
+
   build:
+    outputs:
+      checksum: ${{ steps.package.outputs.checksum }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -28,26 +40,52 @@ jobs:
       - run: php -l out/send-email.php
       - run: python3 scripts/package-release.py
       - run: python3 -B scripts/test_release.py
-      - run: sha256sum release.zip
-      - uses: actions/upload-artifact@v4
+      - id: package
+        run: |
+          digest=$(sha256sum release.zip | cut -d' ' -f1)
+          echo "checksum=$digest" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Review commit [$GITHUB_SHA]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+            echo "[Open the public Pages preview](https://maciej-witkowski.github.io/ekocentral-page/)"
+            echo "Production archive SHA-256: $digest"
+            echo "Only static files are included. PHP and file removals require separate review."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: seohost
           path: release.zip
           retention-days: 7
 
   transfer:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: build
+    name: ${{ github.event_name == 'push' && 'Publish to ekocentral.pl' || inputs.action }}
+    if: github.ref == 'refs/heads/main'
+    needs: [build, preview]
     runs-on: ubuntu-latest
-    environment: seohost
+    environment:
+      name: seohost
+      url: https://ekocentral.pl/
+    timeout-minutes: 10
     concurrency: seohost-production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: seohost
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+      - name: Verify the reviewed archive and current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build.outputs.checksum }}
+        run: |
+          echo "$DIGEST  release.zip" | sha256sum --check
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::This release is stale. Review the latest main run."
+            exit 1
+          fi
       - name: Compare or publish static files
         env:
-          MODE: ${{ inputs.action }}
+          MODE: ${{ github.event_name == 'push' && 'publish' || inputs.action }}
           HOST: ${{ vars.SSH_HOST }}
           PORT: ${{ vars.SSH_PORT }}
           LOGIN: ${{ vars.SSH_USER }}
@@ -60,15 +98,23 @@ jobs:
           [[ "$PORT" =~ ^[0-9]+$ && "$LOGIN" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]
           [[ -n "$KEY" && -n "$KNOWN_HOSTS" ]]
           umask 077
+          trap 'rm -f "$RUNNER_TEMP/identity" "$RUNNER_TEMP/hosts"' EXIT
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/identity"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/hosts"
           unset KEY KNOWN_HOSTS
           [[ "$MODE" == compare || "$MODE" == publish ]]
-          ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
+          transfer() {
+            ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
             -o UserKnownHostsFile="$RUNNER_TEMP/hosts" -i "$RUNNER_TEMP/identity" \
-            -p "$PORT" "$LOGIN@$HOST" "$MODE" < release.zip
+            -p "$PORT" "$LOGIN@$HOST" "$1" < release.zip
+          }
+          transfer "$MODE"
+          if [[ "$MODE" == publish ]]; then
+            transfer compare | tee "$RUNNER_TEMP/verification"
+            grep -q 'Changes: 0 SHA256:' "$RUNNER_TEMP/verification"
+          fi
       - name: Check published company details
-        if: inputs.action == 'publish'
+        if: github.event_name == 'push' || inputs.action == 'publish'
         run: |
           for page in kontakt privacy-policy; do
             curl -fsSL --retry 2 "https://ekocentral.pl/$page/" -o "$page.html"
