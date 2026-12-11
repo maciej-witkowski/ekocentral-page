@@ -26,10 +26,13 @@ jobs:
       - run: npm ci
       - run: npm run build:seohost
       - run: php -l out/send-email.php
+      - run: python3 scripts/package-release.py
+      - run: python3 -B scripts/test_release.py
+      - run: sha256sum release.zip
       - uses: actions/upload-artifact@v4
         with:
           name: seohost
-          path: out/
+          path: release.zip
           retention-days: 7
 
   transfer:
@@ -42,14 +45,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: seohost
-          path: out
       - name: Compare or publish static files
         env:
           MODE: ${{ inputs.action }}
           HOST: ${{ vars.SSH_HOST }}
           PORT: ${{ vars.SSH_PORT }}
           LOGIN: ${{ vars.SSH_USER }}
-          ROOT: ${{ vars.DOCUMENT_ROOT }}
           KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         shell: bash
@@ -57,18 +58,15 @@ jobs:
           set -euo pipefail
           [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
           [[ "$PORT" =~ ^[0-9]+$ && "$LOGIN" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]
-          [[ "$ROOT" =~ ^/home/$LOGIN/domains/ekocentral\.pl/public_html$ ]]
           [[ -n "$KEY" && -n "$KNOWN_HOSTS" ]]
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/identity"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/hosts"
           unset KEY KNOWN_HOSTS
-          export RSYNC_RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts -i $RUNNER_TEMP/identity -p $PORT"
-          flags=(--dry-run)
-          if [[ "$MODE" == publish ]]; then
-            flags=(--backup --backup-dir="/home/$LOGIN/eko-backups/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
-          fi
-          rsync -rci --delay-updates --exclude='*.php' --exclude='.*' "${flags[@]}" out/ "$LOGIN@$HOST:$ROOT/"
+          [[ "$MODE" == compare || "$MODE" == publish ]]
+          ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/hosts" -i "$RUNNER_TEMP/identity" \
+            -p "$PORT" "$LOGIN@$HOST" "$MODE" < release.zip
       - name: Check published company details
         if: inputs.action == 'publish'
         run: |

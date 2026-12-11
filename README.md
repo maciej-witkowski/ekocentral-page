@@ -53,11 +53,13 @@ Run `npm ci` with Node 22. Both builds replace `out/`. Copy any existing export 
 
 ### SEOHOST setup
 
-Verify the SSH host key through the hosting provider. Check that the account supports SSH and rsync, confirm the domain directory in DirectAdmin, and compare the live send-email.php privately with public/send-email.php before the first release.
+The GitHub environment `seohost` accepts main only and requires owner review. Set SSH_HOST, SSH_PORT and SSH_USER there, plus secrets SSH_KNOWN_HOSTS and SSH_PRIVATE_KEY. The deployment identity is separate from the local comparison key.
 
-Configure the GitHub environment `seohost` with main as its only deployment branch. Set variables `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `DOCUMENT_ROOT` (expected `/home/LOGIN/domains/ekocentral.pl/public_html`). Set secrets `SSH_KNOWN_HOSTS` (verified host entry including port) and `SSH_PRIVATE_KEY` (dedicated deployment identity). Keep the local SSH identity separate.
+Install `scripts/eko_release.py` as `~/.ssh/eko_release.py` through DirectAdmin, outside the web root. Updating the repository does not replace the installed handler. Prefix its dedicated public key in authorized_keys with `restrict,command="/usr/bin/python3 -I ~/.ssh/eko_release.py"`. Never register the key without these restrictions.
 
-Run SEOHOST manually with `compare` and review the checksum differences. After verifying a full hosting backup, run `publish` on the same commit. The transfer skips hidden files and PHP and does not delete stale files. Review removed routes separately. Changed files are backed up under ~/eko-backups/RUN_ID-ATTEMPT. To roll back, restore those files to the domain root and review new files against the transfer log. Verify the contact and privacy pages after recovery.
+Run SEOHOST manually on main. The default compare action validates the archive and reports the changed file count. Publishing requires selecting publish and approving the environment after checking the commit and artifact. Both operations use the same protected environment. Only static files under ~/domains/ekocentral.pl/public_html are eligible. No deletions. The existing PHP mail handler stays on the server.
+
+Before writing, the handler copies changed existing files to ~/eko-backups/TIMESTAMP and lists affected paths in changes.log. To roll back, restore the backed-up paths through DirectAdmin and review newly created paths without backup copies. Each file is replaced individually. A failed transfer or health check does not automatically roll back the entire release. Check disk space and retain an independent hosting backup.
 
 ### Local read-only comparison
 
