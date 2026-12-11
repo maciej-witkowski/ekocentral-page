@@ -58,3 +58,9 @@ Verify the SSH host key through the hosting provider. Check that the account sup
 Configure the GitHub environment `seohost` with main as its only deployment branch. Set variables `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `DOCUMENT_ROOT` (expected `/home/LOGIN/domains/ekocentral.pl/public_html`). Set secrets `SSH_KNOWN_HOSTS` (verified host entry including port) and `SSH_PRIVATE_KEY` (dedicated deployment identity). Keep the local SSH identity separate.
 
 Run SEOHOST manually with `compare` and review the checksum differences. After verifying a full hosting backup, run `publish` on the same commit. The transfer skips hidden files and PHP and does not delete stale files. Review removed routes separately. Changed files are backed up under ~/eko-backups/RUN_ID-ATTEMPT. To roll back, restore those files to the domain root and review new files against the transfer log. Verify the contact and privacy pages after recovery.
+
+### Local read-only comparison
+
+With Node 22.14+ and the local audit key configured, run
+`SEOHOST_SSH_TARGET=user@host node scripts/compare-seohost.mjs out`.
+The key in ~/.ssh/ekocentral_seohost is restricted server-side to checksums of regular files in the ekocentral.pl document root. The host key must already be pinned in ~/.ssh/ekocentral_hosts. This identity cannot run rsync or publish. The comparison skips local Finder files and Archiwum.zip and reports server-side __MACOSX metadata separately. Compare against a saved release for byte equality. Fresh builds may regenerate chunks and build IDs.
