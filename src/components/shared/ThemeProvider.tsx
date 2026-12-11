@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
@@ -18,34 +18,37 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
+function subscribe(notify: () => void) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
+
+function storedTheme(): Theme {
+  try {
+    return localStorage.getItem("ekocentral-theme") === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  const saved = useSyncExternalStore(subscribe, storedTheme, (): Theme => "light");
+  const [override, setOverride] = useState<Theme>();
+  const theme = override ?? saved;
 
-  // Initialize theme from localStorage or system preference
   useEffect(() => {
-    const stored = localStorage.getItem("ekocentral-theme") as Theme | null;
-    if (stored === "dark" || stored === "light") {
-      setTheme(stored);
-    }
-    setMounted(true);
-  }, []);
-
-  // Sync .dark class on <html> and persist to localStorage
-  useEffect(() => {
-    if (!mounted) return;
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("ekocentral-theme", theme);
-  }, [theme, mounted]);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
+    const next = theme === "dark" ? "light" : "dark";
+    setOverride(next);
+    try {
+      localStorage.setItem("ekocentral-theme", next);
+    } catch {
+      // Keep the in-memory preference when storage is disabled.
+    }
+  }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

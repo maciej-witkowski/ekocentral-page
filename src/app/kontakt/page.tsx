@@ -4,6 +4,7 @@ import { AnimatedSection } from "@/components/shared/AnimatedSection";
 import { ContactForm } from "@/components/shared/ContactForm";
 import { Phone, Mail, MapPin, Clock, Users, ShoppingCart, Calculator } from "lucide-react";
 import siteData from "@/data/site.json";
+import { directions } from "@/lib/contact";
 import { formatPhone } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default function KontaktPage() {
     <>
       <PageHero title="Kontakt" breadcrumbs={[{ label: "Kontakt" }]} />
 
-      <section className="py-20 md:py-28">
+      <section className="py-9 md:py-14">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
             {/* Contact info */}
@@ -36,8 +37,8 @@ export default function KontaktPage() {
 
               <div className="space-y-6">
                 {/* Phone departments */}
-                <div className="flex items-start gap-4 p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-mint-500/15 flex items-center justify-center text-mint-500 flex-shrink-0">
+                <div className="flex items-start gap-3 p-4 sm:p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
+                  <div className="hidden sm:flex w-12 h-12 rounded-xl bg-mint-500/15 items-center justify-center text-mint-500 flex-shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div className="flex-1">
@@ -53,15 +54,15 @@ export default function KontaktPage() {
                               {dept.name}
                             </span>
                           </div>
-                          <div className="space-y-1 pl-6">
+                          <div className="sm:pl-6">
                             {dept.contacts.map((c) => (
                               <a
                                 key={c.phone}
                                 href={`tel:${formatPhone(c.phone)}`}
-                                className="flex items-center justify-between text-sm text-text-secondary hover:text-mint-500 transition-colors py-0.5"
+                                className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 text-sm text-text-secondary hover:text-mint-500 transition-colors py-0.5"
                               >
                                 <span className="font-medium text-foreground/80">{c.person}</span>
-                                <span>{c.phone}</span>
+                                <span className="whitespace-nowrap">{c.phone}</span>
                               </a>
                             ))}
                           </div>
@@ -72,8 +73,8 @@ export default function KontaktPage() {
                 </div>
 
                 {/* Email */}
-                <div className="flex items-start gap-4 p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-mint-500/15 flex items-center justify-center text-mint-500 flex-shrink-0">
+                <div className="flex items-start gap-3 p-4 sm:p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
+                  <div className="hidden sm:flex w-12 h-12 rounded-xl bg-mint-500/15 items-center justify-center text-mint-500 flex-shrink-0">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
@@ -91,19 +92,20 @@ export default function KontaktPage() {
                 </div>
 
                 {/* Address */}
-                <div className="flex items-start gap-4 p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-mint-500/15 flex items-center justify-center text-mint-500 flex-shrink-0">
+                <div className="flex items-start gap-3 p-4 sm:p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
+                  <div className="hidden sm:flex w-12 h-12 rounded-xl bg-mint-500/15 items-center justify-center text-mint-500 flex-shrink-0">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">Adres</h3>
                     <p className="text-text-secondary">{contact.address.full}</p>
+                    <a href={directions} className="inline-block py-2 font-semibold underline underline-offset-4">Wyznacz trasę</a>
                   </div>
                 </div>
 
                 {/* Hours */}
-                <div className="flex items-start gap-4 p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-mint-500/15 flex items-center justify-center text-mint-500 flex-shrink-0">
+                <div className="flex items-start gap-3 p-4 sm:p-6 rounded-xl bg-surface hover:bg-mint-200/20 dark:hover:bg-mint-500/10 transition-colors">
+                  <div className="hidden sm:flex w-12 h-12 rounded-xl bg-mint-500/15 items-center justify-center text-mint-500 flex-shrink-0">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>

@@ -57,22 +57,22 @@
   "features": [
     {
       "title": "Wysoka jakość produktów",
-      "description": "W EKOCENTRAL dbamy o najwyższe standardy jakości naszych produktów. Oferujemy asortyment, który spełnia oczekiwania nawet najbardziej wymagających klientów z branży instalacyjnej.",
+      "description": "Dobieramy urządzenia i osprzęt do parametrów Twojej instalacji.",
       "icon": "shield-check"
     },
     {
       "title": "Szybka dostawa",
-      "description": "Zdajemy sobie sprawę, jak ważny jest czas w branży budowlanej. Dlatego zapewniamy błyskawiczną dostawę, aby nasi klienci mogli szybko realizować swoje projekty.",
+      "description": "Ustalimy z Tobą termin dostawy materiałów na budowę.",
       "icon": "truck"
     },
     {
       "title": "Wsparcie techniczne",
-      "description": "Nasi eksperci są zawsze gotowi do pomocy. Oferujemy fachowe doradztwo oraz wsparcie techniczne, aby ułatwić naszym klientom wybór i montaż systemów instalacyjnych.",
+      "description": "Pomożemy sprawdzić, czy wybrane elementy będą ze sobą współpracować.",
       "icon": "headset"
     },
     {
       "title": "Konkurencyjne ceny",
-      "description": "W EKOCENTRAL zapewniamy atrakcyjne ceny na wszystkie nasze produkty. Dzięki temu nasi klienci mogą korzystać z wysokiej jakości bez obciążania swojego budżetu.",
+      "description": "Prześlij listę materiałów i zapytaj o wycenę całego zamówienia.",
       "icon": "badge-percent"
     }
   ]

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import Link from "next/link";
+import { salesPhone } from "@/lib/contact";
 import Image from "next/image";
 import { PageHero } from "@/components/shared/PageHero";
 import { AnimatedSection } from "@/components/shared/AnimatedSection";
@@ -67,12 +67,12 @@ export default function IntegrisPage() {
                 tutaj
               </a>.
             </p>
-            <Link
-              href="/kontakt"
+            <a
+              href={salesPhone}
               className="inline-flex items-center px-8 py-3.5 bg-mint-500 text-navy-900 font-semibold rounded-lg hover:bg-mint-400 transition-all hover:shadow-lg hover:shadow-mint-500/25"
             >
-              Zadzwoń do nas
-            </Link>
+              Zadzwoń do działu sprzedaży
+            </a>
           </AnimatedSection>
         </div>
       </section>

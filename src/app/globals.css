@@ -161,3 +161,15 @@ h1, h2, h3, h4 {
   background-color: var(--color-mint-300);
   color: var(--color-navy-900);
 }
+
+.action-primary {
+  @apply inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 bg-mint-500 text-navy-900 text-sm sm:text-base font-semibold rounded-lg hover:bg-mint-400 transition-colors;
+}
+
+.section-title {
+  @apply text-3xl md:text-4xl font-bold tracking-tight text-navy-900 dark:text-white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

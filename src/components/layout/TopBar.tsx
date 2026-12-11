@@ -2,7 +2,7 @@
 
 import { MapPin, Phone, Mail } from "lucide-react";
 import siteData from "@/data/site.json";
-import { formatPhone } from "@/lib/utils";
+import { salesPhone } from "@/lib/contact";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export function TopBar() {
@@ -19,7 +19,7 @@ export function TopBar() {
         </div>
         <div className="flex items-center gap-6">
           <a
-            href={`tel:${formatPhone(contact.topBarPhone)}`}
+            href={salesPhone}
             className="flex items-center gap-2 hover:text-mint-400 transition-colors"
           >
             <Phone className="w-3.5 h-3.5 text-mint-500" />

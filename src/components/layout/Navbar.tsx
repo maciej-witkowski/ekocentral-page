@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { directions, salesPhone } from "@/lib/contact";
+import { ChevronDown, Menu, X, Phone, MapPin } from "lucide-react";
 import navigation from "@/data/navigation.json";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useTheme } from "@/components/shared/ThemeProvider";
@@ -49,16 +50,16 @@ export function Navbar() {
           : "bg-white"
       }`}
     >
-      <div className={`max-w-7xl mx-auto px-6 flex items-center justify-between transition-all duration-300 ${scrolled ? 'h-16' : 'h-20'}`}>
+      <div className={`max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ${scrolled ? 'h-16' : 'h-20'}`}>
         {/* Logo — EkoCentral + SBS */}
-        <Link href="/" className="flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <Link href="/" onClick={() => setMobileOpen(false)} className="flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Image
               src={theme === "dark" ? "/images/logo-dark.png" : "/images/logo.png"}
               alt="EKOCENTRAL - Hurtownia instalacyjna"
               width={240}
               height={56}
-              className="h-12 w-auto"
+              className="h-8 min-[390px]:h-10 sm:h-12 w-auto"
               priority
             />
             <div className="h-8 w-px bg-border" />
@@ -67,7 +68,7 @@ export function Navbar() {
               alt="Grupa SBS"
               width={80}
               height={36}
-              className="h-9 w-auto object-contain"
+              className="h-6 min-[390px]:h-8 sm:h-9 w-auto object-contain"
             />
           </div>
         </Link>
@@ -133,7 +134,7 @@ export function Navbar() {
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="lg:hidden p-2 text-foreground"
-            aria-label="Menu"
+            aria-label="Menu" aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -142,33 +143,22 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 top-20 z-40 bg-background lg:hidden overflow-y-auto">
+        <div className={`fixed inset-0 ${scrolled ? "top-16" : "top-20"} z-40 bg-background lg:hidden overflow-y-auto`}>
           <div className="px-6 py-4 space-y-1">
             {navItems.map((item) => (
               <div key={item.path}>
-                <Link
-                  href={item.path}
-                  onClick={() => !item.children && setMobileOpen(false)}
-                  className="flex items-center justify-between py-3 text-foreground font-medium border-b border-border"
-                >
-                  {item.label}
+                <div className="flex items-center border-b border-border">
+                  <Link href={item.path} onClick={() => setMobileOpen(false)}
+                    className="flex-1 py-3 text-foreground font-medium">
+                    {item.label}
+                  </Link>
                   {item.children && (
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setOpenDropdown(
-                          openDropdown === item.path ? null : item.path
-                        );
-                      }}
-                    >
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform ${
-                          openDropdown === item.path ? "rotate-180" : ""
-                        }`}
-                      />
+                    <button aria-label="Kategorie oferty" aria-expanded={openDropdown === item.path}
+                      className="p-3" onClick={() => setOpenDropdown(openDropdown === item.path ? null : item.path)}>
+                      <ChevronDown className={openDropdown === item.path ? "rotate-180" : ""} />
                     </button>
                   )}
-                </Link>
+                </div>
                 {item.children && openDropdown === item.path && (
                   <div className="pl-4 space-y-1 pb-2">
                     {item.children.map((child) => (
@@ -195,6 +185,16 @@ export function Navbar() {
               </Link>
             </div>
           </div>
+        </div>
+      )}
+      {scrolled && !mobileOpen && (
+        <div className="fixed bottom-0 inset-x-0 lg:hidden grid grid-cols-2 text-sm font-semibold bg-navy-900 text-white pb-[env(safe-area-inset-bottom)]">
+          <a href={salesPhone} className="flex items-center justify-center gap-2 bg-mint-500 text-navy-900 py-3.5">
+            <Phone size={17} /> Zadzwoń
+          </a>
+          <a href={directions} className="flex items-center justify-center gap-2 py-3.5">
+            <MapPin size={17} /> Wyznacz trasę
+          </a>
         </div>
       )}
     </nav>
